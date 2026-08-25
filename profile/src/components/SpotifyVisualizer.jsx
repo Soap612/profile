@@ -1,74 +1,65 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Disc, Music2 } from 'lucide-react';
+import { Music2, ExternalLink } from 'lucide-react';
 
 const SpotifyVisualizer = ({ data }) => {
     if (!data) return null;
 
     const { song, artist, album_art_url, track_id } = data;
-
-    // Simulate audio bars animation
-    const bars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const bars = [1, 2, 3, 4, 5, 6, 7, 8];
 
     return (
-        <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#1DB954]/20 to-black p-4 border border-[#1DB954]/30 group">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm z-0" />
-
-            <div className="relative z-10 flex items-center gap-4">
-                {/* Spinning Vinyl */}
-                <motion.div
-                    className="relative w-16 h-16 shrink-0"
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                >
-                    <div className="absolute inset-0 rounded-full border-2 border-[#1DB954]/50 shadow-[0_0_15px_rgba(29,185,84,0.3)]" />
+        <a
+            href={track_id ? `https://open.spotify.com/track/${track_id}` : 'https://spotify.com'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-3 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-emerald-500/30 hover:bg-zinc-800/60 transition-all group"
+        >
+            <div className="flex items-center gap-3 min-w-0">
+                <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-white/[0.08]">
                     <img
                         src={album_art_url}
-                        alt="Album Art"
-                        className="w-full h-full rounded-full object-cover p-1"
+                        alt={song}
+                        className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-4 h-4 bg-zinc-900 rounded-full border border-zinc-700" />
-                    </div>
-                </motion.div>
+                </div>
 
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 mb-1">
-                        <Music2 size={10} className="text-[#1DB954]" />
-                        <span className="text-[10px] font-bold text-[#1DB954] tracking-widest uppercase">Now Playing</span>
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="text-[10px] font-mono text-emerald-400 font-medium uppercase tracking-wider">
+                            Listening on Spotify
+                        </span>
                     </div>
-                    <h3 className="text-white font-bold truncate leading-tight mb-0.5">{song}</h3>
-                    <p className="text-zinc-400 text-xs truncate">{artist}</p>
+                    <h4 className="text-xs font-semibold text-zinc-100 truncate group-hover:text-white transition-colors">
+                        {song}
+                    </h4>
+                    <p className="text-[11px] text-zinc-400 truncate">
+                        {artist}
+                    </p>
                 </div>
             </div>
 
-            {/* Audio Waveform */}
-            <div className="relative z-10 mt-4 flex items-end justify-between h-8 gap-0.5 px-2 opacity-80">
+            {/* Subtle animated audio equalizer bars */}
+            <div className="flex items-end gap-0.5 h-5 px-2 shrink-0">
                 {bars.map((i) => (
                     <motion.div
                         key={i}
-                        className="w-1 bg-[#1DB954] rounded-t-full shadow-[0_0_5px_rgba(29,185,84,0.5)]"
+                        className="w-0.5 bg-emerald-400/80 rounded-full"
                         animate={{
-                            height: [
-                                `${Math.random() * 40 + 10}%`,
-                                `${Math.random() * 90 + 10}%`,
-                                `${Math.random() * 40 + 10}%`
-                            ]
+                            height: ['20%', '90%', '35%', '80%', '20%'],
                         }}
                         transition={{
-                            duration: 0.6,
+                            duration: 0.8 + (i % 3) * 0.2,
                             repeat: Infinity,
-                            repeatType: "mirror",
-                            ease: "easeInOut",
-                            delay: i * 0.05
+                            repeatType: 'reverse',
+                            ease: 'easeInOut',
+                            delay: i * 0.08,
                         }}
                     />
                 ))}
             </div>
-
-            {/* Background Glow */}
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#1DB954]/20 blur-[50px] pointer-events-none" />
-        </div>
+        </a>
     );
 };
 

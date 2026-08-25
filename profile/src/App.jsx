@@ -1,45 +1,60 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import {
   MessageSquare,
   ExternalLink,
   X,
-  Gamepad2,
-  Download
+  Download,
+  Command as CommandIcon,
+  Sparkles,
+  Globe,
+  Clock,
+  Code2,
+  Send,
+  MessageCircle,
+  Radio,
+  Layers,
+  ArrowUpRight
 } from 'lucide-react';
 
-import { GITHUB_USERNAME, MESSAGING_APPS, BUSINESS_HOURS } from './config/constants';
+import { GITHUB_USERNAME, MESSAGING_APPS, BUSINESS_HOURS, DISCORD_ID } from './config/constants';
+import { useLanyard } from './hooks/useLanyard';
 import GlowingCard from './components/GlowingCard';
 import SocialLinks from './components/SocialLinks';
 import Skills from './components/Skills';
 import ContactForm from './components/ContactForm';
 import RepoList from './components/RepoList';
-import Magnetic from './components/Magnetic';
-import StarField from './components/StarField';
-import GlitchText from './components/GlitchText';
-import GameSlideshow from './components/GameSlideshow';
+import FeaturedProjects from './components/FeaturedProjects';
 import RepairServices from './components/RepairServices';
+import Navbar from './components/Navbar';
+import CommandPalette from './components/CommandPalette';
+import SpotifyVisualizer from './components/SpotifyVisualizer';
+import PixelSnow from './components/PixelSnow';
 import profileImg from './assets/profile.jpg';
 
 export default function App() {
-  // Cursor Physics
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const cursorX = useSpring(mouseX, { stiffness: 500, damping: 28 });
-  const cursorY = useSpring(mouseY, { stiffness: 500, damping: 28 });
-
-  const cursorDotX = useSpring(mouseX, { stiffness: 1000, damping: 50 });
-  const cursorDotY = useSpring(mouseY, { stiffness: 1000, damping: 50 });
-
   const [expandedProfile, setExpandedProfile] = useState(false);
-  // Comrade Mode State
   const [isComradeMode, setIsComradeMode] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [repos, setRepos] = useState([]);
   const [time, setTime] = useState(new Date());
-  const [isMobile, setIsMobile] = useState(false);
 
-  // Konami Code Listener
+  // Real-time Discord & Spotify status from Lanyard
+  const lanyardData = useLanyard(DISCORD_ID);
+
+  // Global Ctrl+K / Cmd+K Command Palette hotkey
+  useEffect(() => {
+    const handleGlobalKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
+  // Konami Code Listener (8-arrow sequence)
   useEffect(() => {
     const konamiCode = [
       "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
@@ -69,7 +84,7 @@ export default function App() {
 
     if (isComradeMode) {
       audio = new Audio("/Communist World Anthem (Internationale, short version).mp3");
-      audio.volume = 0.4;
+      audio.volume = 0.35;
       audio.play().catch(e => console.error("Error playing anthem:", e));
     }
 
@@ -81,34 +96,19 @@ export default function App() {
     };
   }, [isComradeMode]);
 
-  const containerRef = useRef(null);
   const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.8]);
-  const scrollBarScaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
+  // Theme accents based on mode
+  const glowRGB = isComradeMode ? "220, 38, 38" : "99, 102, 241";
 
-  // Theme colors based on mode
-  // Theme colors based on mode
-  const accentColor = isComradeMode ? "text-yellow-500" : "text-indigo-400";
-  const glowColor = isComradeMode ? "bg-red-600/20" : "bg-indigo-500/20";
-  const borderColor = isComradeMode ? "border-yellow-500/30" : "border-indigo-500/20";
-  const glowRGB = isComradeMode ? "220, 38, 38" : "99, 102, 241"; // Red-600 vs Indigo-500
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.matchMedia('(max-width: 768px)').matches || 'ontouchstart' in window);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
+  // Clock
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
+  // GitHub Repos Fetch
   useEffect(() => {
     fetch(`https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=6`)
       .then(res => res.json())
@@ -125,67 +125,91 @@ export default function App() {
     show: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.3,
+        staggerChildren: 0.08,
+        delayChildren: 0.1,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 50 } },
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isMobile) {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-    }
+    hidden: { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
   };
 
   return (
     <div
-      className={`min-h-screen ${isComradeMode ? 'bg-red-950 selection:bg-yellow-500/30' : 'bg-black selection:bg-indigo-500/30'} text-zinc-100 font-sans ${!isMobile ? 'cursor-none' : ''} transition-colors duration-1000`}
-      onMouseMove={handleMouseMove}
+      className={`min-h-screen relative overflow-hidden ${
+        isComradeMode ? 'bg-[#0d0404] text-red-100' : 'bg-[#070709] text-zinc-100'
+      } font-sans antialiased transition-colors duration-700`}
     >
+      {/* Pixel Snow & Atmospheric Aurora Background */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        {/* Pixel Snow Particle Layer */}
+        <div className="absolute inset-0 z-0 opacity-40">
+          <PixelSnow
+            color="#ffffff"
+            flakeSize={0.01}
+            minFlakeSize={1.25}
+            pixelResolution={200}
+            speed={1}
+            depthFade={8}
+            farPlane={20}
+            brightness={1}
+            gamma={0.4545}
+            density={0.3}
+            variant="square"
+            direction={125}
+            style={{ width: '100vw', height: '100vh', position: 'absolute', top: 0, left: 0 }}
+          />
+        </div>
+
+        {/* Violet / Indigo Aurora top-left */}
+        <div
+          className={`absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full blur-[130px] animate-aurora-1 pointer-events-none ${
+            isComradeMode
+              ? 'bg-gradient-to-br from-red-600/20 via-yellow-600/10 to-transparent'
+              : 'bg-gradient-to-br from-indigo-600/18 via-purple-600/12 to-transparent'
+          }`}
+        />
+        {/* Cyan / Teal Aurora top-right */}
+        <div
+          className={`absolute top-1/4 -right-32 w-[550px] h-[550px] rounded-full blur-[140px] animate-aurora-2 pointer-events-none ${
+            isComradeMode
+              ? 'bg-gradient-to-bl from-amber-600/15 via-red-600/10 to-transparent'
+              : 'bg-gradient-to-bl from-cyan-500/12 via-teal-500/8 to-transparent'
+          }`}
+        />
+        {/* Deep Violet Aura bottom-left */}
+        <div
+          className={`absolute bottom-1/4 -left-20 w-[650px] h-[650px] rounded-full blur-[150px] animate-aurora-1 pointer-events-none ${
+            isComradeMode
+              ? 'bg-gradient-to-tr from-red-700/15 via-rose-600/10 to-transparent'
+              : 'bg-gradient-to-tr from-violet-600/12 via-indigo-600/8 to-transparent'
+          }`}
+        />
+      </div>
+
       {/* Scroll Progress Bar */}
       <motion.div
-        className={`fixed top-0 left-0 right-0 h-[2px] origin-left z-[200] ${isComradeMode ? 'bg-gradient-to-r from-red-600 to-yellow-400' : 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500'}`}
-        style={{ scaleX: scrollBarScaleX }}
+        className={`fixed top-0 left-0 right-0 h-[2px] origin-left z-[200] ${
+          isComradeMode ? 'bg-yellow-500' : 'bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400'
+        }`}
+        style={{ scaleX }}
       />
-      {/* Custom Cursor - Only on Desktop */}
-      {!isMobile && (
-        <>
-          <motion.div
-            className={`fixed top-0 left-0 w-8 h-8 border-2 ${isComradeMode ? 'border-yellow-500' : 'border-indigo-500'} rounded-full pointer-events-none z-[100] mix-blend-difference`}
-            style={{
-              x: cursorX,
-              y: cursorY,
-              translateX: "-50%",
-              translateY: "-50%"
-            }}
-          >
-            <div className={`absolute inset-0 ${isComradeMode ? 'bg-red-500/20' : 'bg-indigo-500/20'} rounded-full blur-sm`}></div>
-          </motion.div>
-          <motion.div
-            className="fixed top-0 left-0 w-2 h-2 bg-white rounded-full pointer-events-none z-[100]"
-            style={{
-              x: cursorDotX,
-              y: cursorDotY,
-              translateX: "-50%",
-              translateY: "-50%"
-            }}
-          />
-        </>
-      )}
 
-      {/* Background Effects */}
-      <StarField />
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10 brightness-100 contrast-150 mix-blend-overlay"></div>
-        <div className="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-purple-600/10 rounded-full blur-[120px] animate-pulse"></div>
-        <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-600/05 rounded-full blur-[120px] animate-pulse delay-1000"></div>
-      </div>
+      {/* Floating Minimal Navbar */}
+      <Navbar
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        isComradeMode={isComradeMode}
+      />
+
+      {/* Command Palette Modal */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onToggleComradeMode={() => setIsComradeMode(prev => !prev)}
+        isComradeMode={isComradeMode}
+      />
 
       {/* Expanded Profile Modal */}
       <AnimatePresence>
@@ -194,305 +218,268 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl"
             onClick={() => setExpandedProfile(false)}
           >
             <motion.div
               layoutId="profile-container"
-              className="relative w-full max-w-4xl h-[80vh] bg-zinc-900 rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex items-center justify-center"
+              className="relative w-full max-w-3xl max-h-[85vh] bg-zinc-900/90 backdrop-blur-2xl rounded-3xl overflow-hidden border border-white/10 shadow-2xl flex flex-col md:flex-row items-center"
               onClick={(e) => e.stopPropagation()}
             >
-              <motion.img
-                layoutId="profile-image"
-                src={profileImg}
-                className="w-full h-full object-contain bg-black/50"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent pointer-events-none"></div>
+              <div className="w-full md:w-1/2 h-72 md:h-full relative overflow-hidden bg-black/40">
+                <motion.img
+                  layoutId="profile-image"
+                  src={profileImg}
+                  alt="Methmika Manipura"
+                  className="w-full h-full object-cover"
+                />
+              </div>
 
-              {/* Cyberpunk Overlay Elements */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="absolute bottom-8 left-8 right-8"
-              >
-                <h2 className="text-2xl md:text-6xl font-black text-white mb-2 tracking-tighter">
-                  <GlitchText text="METHMIKA MANIPURA" />
-                </h2>
-                <p className="text-sm md:text-xl text-indigo-400 font-mono">SYSTEM.ADMIN // LEVEL_99</p>
-              </motion.div>
+              <div className="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold text-white mb-1 tracking-tight">
+                    Methmika Manipura
+                  </h2>
+                  <p className="text-xs text-zinc-400 font-mono mb-4">
+                    {isComradeMode ? 'COMMAND // CADRE_612' : 'Creative Developer & CS Undergrad'}
+                  </p>
+                  <p className="text-xs text-zinc-300 leading-relaxed">
+                    Undergraduate at IIT Colombo / Westminster. Building performant web interfaces, clean digital systems, and computer hardware diagnostics.
+                  </p>
+                </div>
 
-              <Magnetic>
+                <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between">
+                  <span className="text-xs font-mono text-zinc-400">Dehiwala, Sri Lanka</span>
+                  <a
+                    href="/cv.pdf"
+                    download="Methmika_Manipura_CV.pdf"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-200 hover:text-white underline underline-offset-4"
+                  >
+                    <Download size={12} /> Download CV
+                  </a>
+                </div>
+
                 <button
                   onClick={() => setExpandedProfile(false)}
-                  className="absolute top-4 right-4 p-2 bg-black/50 rounded-full text-white hover:bg-white/20 transition-colors z-50"
+                  className="absolute top-4 right-4 p-2 bg-zinc-800/80 hover:bg-zinc-700/80 rounded-full text-zinc-300 hover:text-white transition-colors"
+                  aria-label="Close modal"
                 >
-                  <X size={24} />
+                  <X size={18} />
                 </button>
-              </Magnetic>
-
-              {/* Scanlines */}
-              <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-20 bg-[length:100%_2px,3px_100%]"></div>
+              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <div className="relative z-10 max-w-6xl mx-auto p-4 md:p-8 lg:p-12">
+      <div className="relative z-10 max-w-6xl mx-auto pt-24 pb-12 px-4 md:px-8 lg:px-12">
+        {/* Main Bento Hero Grid */}
         <motion.div
-          ref={containerRef}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6"
           variants={containerVariants}
           initial="hidden"
           animate="show"
         >
-          {/* Left Column: Profile Card */}
-          <motion.div variants={itemVariants} className="h-full">
+          {/* Left Bento: Profile Dossier Card (7 cols) */}
+          <motion.div variants={itemVariants} className="lg:col-span-7 h-full">
             <GlowingCard
-              className="flex flex-col justify-between overflow-visible h-full"
-              style={{ animationDelay: '0s' }}
+              className="flex flex-col justify-between h-full"
               glowRGB={glowRGB}
             >
               <div className="space-y-6">
-                <div className="relative inline-block cursor-pointer" onClick={() => setExpandedProfile(true)}>
-                  <motion.div
-                    layoutId="profile-container"
-                    className="w-24 h-24 rounded-2xl overflow-hidden border-2 border-zinc-700 shadow-2xl relative z-10"
+                <div className="flex items-start justify-between">
+                  {/* Avatar with radiant border */}
+                  <div
+                    className="relative inline-block cursor-pointer group"
+                    onClick={() => setExpandedProfile(true)}
                   >
-                    <motion.img
-                      layoutId="profile-image"
-                      src={profileImg}
-                      alt="Profile"
-                      className={`w-full h-full object-cover transition-transform duration-500 hover:scale-110 bg-black/20 ${isComradeMode ? "sepia grayscale contrast-125" : ""}`}
-                    />
-                  </motion.div>
-                  <div className={`absolute inset-0 ${glowColor} blur-2xl -z-10 rounded-full transition-colors duration-500`} />
+                    <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-cyan-400 opacity-60 group-hover:opacity-100 blur-sm transition-opacity duration-300" />
+                    <motion.div
+                      layoutId="profile-container"
+                      className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden border border-white/20 shadow-xl relative z-10 bg-zinc-900"
+                    >
+                      <motion.img
+                        layoutId="profile-image"
+                        src={profileImg}
+                        alt="Methmika Manipura"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </motion.div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setIsCommandPaletteOpen(true)}
+                      className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/[0.08] hover:border-white/[0.2] text-[11px] font-mono text-zinc-400 hover:text-zinc-200 transition-colors"
+                    >
+                      <CommandIcon size={11} />
+                      <span>Ctrl+K</span>
+                    </button>
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-white/[0.08] text-[11px] font-mono text-zinc-300">
+                      <span className="text-indigo-400">@</span>
+                      <span className="font-semibold">{isComradeMode ? "PARTY #612" : "Soap612"}</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div>
-                  <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2 flex flex-col sm:block">
-                    <span>{isComradeMode ? "Comrade" : "Methmika"}</span> <GlitchText text="Manipura" className={`${accentColor} inline-block`} />
+                  <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-2">
+                    <span>{isComradeMode ? "Comrade " : "Methmika "}</span>
+                    <span className={isComradeMode ? "text-yellow-400" : "text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-100 to-indigo-200"}>
+                      Manipura
+                    </span>
                   </h1>
-                  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${glowColor} border ${borderColor} ${isComradeMode ? "text-yellow-400" : "text-indigo-300"} text-sm font-medium mb-4`}>
-                    <span>{isComradeMode ? "Party Member #612" : "Soap612"}</span>
-                  </div>
-                  <div className="space-y-3">
-                    <p className="text-zinc-400 text-sm leading-relaxed max-w-md">
-                      {isComradeMode ? (
-                        <span className="text-yellow-400 font-bold tracking-widest">SERVING THE UNION.</span>
-                      ) : (
-                        <>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border ${isComradeMode ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-300" : "bg-indigo-500/10 border-indigo-500/30 text-indigo-300"}`}>
-                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse inline-block" />
-                            CS Undergrad
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-purple-500/10 border-purple-500/30 text-purple-300`}>
-                            🏛️ IIT Colombo
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-cyan-500/10 border-cyan-500/30 text-cyan-300`}>
-                            ⚡ Tech Nerd
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300`}>
-                            🔧 Tinkerer
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-sky-500/10 border-sky-500/30 text-sky-300`}>
-                            📡 Networking Enthusiast
-                          </span>
-                        </>
-                      )}
-                    </p>
-                  </div>
+
+                  <p className="text-xs text-zinc-400 font-mono leading-relaxed">
+                    Full-stack creative engineer building clean digital systems &amp; hardware solutions.
+                  </p>
                 </div>
+
+                {/* Spotify Live Activity if active */}
+                {lanyardData?.listening_to_spotify && (
+                  <SpotifyVisualizer data={lanyardData.spotify} />
+                )}
               </div>
 
-              {/* Social links + CV download in one row */}
-              <div className="mt-8 flex gap-3 flex-wrap items-center">
-                <SocialLinks inline />
+              {/* Social links + CV download in one unified row */}
+              <div className="mt-6 flex gap-3 flex-wrap items-center justify-between pt-5 border-t border-white/[0.06]">
+                <SocialLinks />
+
                 {!isComradeMode && (
                   <a
                     href="/cv.pdf"
                     download="Methmika_Manipura_CV.pdf"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300 hover:text-white text-sm font-semibold transition-all duration-300 group"
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 text-xs font-mono font-bold transition-all shadow-sm"
                   >
-                    <Download size={14} className="group-hover:-translate-y-0.5 transition-transform duration-200" />
-                    Download CV
+                    <Download size={12} />
+                    <span>CV</span>
                   </a>
                 )}
               </div>
 
-              {/* System Stats */}
-              <div className="mt-8 pt-6 border-t border-white/5 grid grid-cols-2 gap-4">
-                <div className="p-3 rounded-xl bg-zinc-800/20 border border-white/5">
-                  <div className="text-xs text-zinc-500 font-mono mb-1">LOCATION</div>
-                  <div className="text-sm font-bold text-zinc-200 flex items-center gap-2">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    Dehiwala, Sri Lanka
-                  </div>
+              {/* Minimalist Inline System Metadata Strip */}
+              <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between flex-wrap gap-2 text-xs font-mono text-zinc-400">
+                <div className="flex items-center gap-1.5">
+                  <Globe size={11} className="text-indigo-400" />
+                  <span className="text-zinc-200">Dehiwala, LK</span>
                 </div>
-                <div className="p-3 rounded-xl bg-zinc-800/20 border border-white/5">
-                  <div className="text-xs text-zinc-500 font-mono mb-1">LOCAL TIME</div>
-                  <div className="text-sm font-bold text-zinc-200 font-mono">
+                <span className="text-zinc-700">·</span>
+                <div className="flex items-center gap-1.5">
+                  <Clock size={11} className="text-cyan-400" />
+                  <span className="text-zinc-200 font-mono">
                     {time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
-                  </div>
+                  </span>
                 </div>
-                <div className="p-3 rounded-xl bg-zinc-800/20 border border-white/5">
-                  <div className="text-xs text-zinc-500 font-mono mb-1">EXPERIENCE</div>
-                  <div className="text-sm font-bold text-zinc-200">3+ Years</div>
-                </div>
-                <div className="p-3 rounded-xl bg-zinc-800/20 border border-white/5">
-                  <div className="text-xs text-zinc-500 font-mono mb-1">PROJECTS</div>
-                  <div className="text-sm font-bold text-zinc-200">20+ Shipped</div>
-                </div>
+                <span className="text-zinc-700">·</span>
+                <span className="text-zinc-200">3+ Yrs Exp</span>
+                <span className="text-zinc-700">·</span>
+                <span className="text-zinc-200">20+ Shipped</span>
               </div>
             </GlowingCard>
           </motion.div>
 
-          {/* Right Column: Chat, Stack, Games */}
-          <div className="flex flex-col gap-4 md:gap-6">
+          {/* Right Bento: Interactive Tech Arsenal (Option B: 3D Orbit & Matrix) (5 cols) */}
+          <motion.div id="stack-section" variants={itemVariants} className="lg:col-span-5 h-full">
+            <GlowingCard className="h-full" glowRGB={glowRGB}>
+              <Skills isComradeMode={isComradeMode} />
+            </GlowingCard>
+          </motion.div>
+        </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {/* 3. Chat Card */}
-              <motion.div variants={itemVariants} className="h-full">
-                <GlowingCard
-                  className="h-full"
-                  style={{ animationDelay: '0.3s' }}
-                  glowRGB={glowRGB}
-                >
-                  <div className="flex flex-col h-full">
-                    <div className="flex items-center gap-3 mb-6">
-                      <MessageSquare className={isComradeMode ? "text-yellow-400" : "text-indigo-400"} />
-                      <h3 className="text-xl font-bold">Chat</h3>
-                    </div>
-                    <div className="space-y-3 flex-1">
-                      {MESSAGING_APPS.map((app, i) => {
-                        const isWhatsApp = app.label === "WhatsApp";
-                        let status = null;
-
-                        if (isWhatsApp) {
-                          const srilankaTime = new Date(time.toLocaleString("en-US", { timeZone: BUSINESS_HOURS.timezone }));
-                          const currentHour = srilankaTime.getHours();
-                          const isOnline = currentHour >= BUSINESS_HOURS.start && currentHour < BUSINESS_HOURS.end;
-                          status = {
-                            text: isOnline ? "ONLINE" : "OFFLINE",
-                            color: isOnline ? "bg-green-500" : "bg-zinc-500",
-                            shadow: isOnline ? "shadow-[0_0_8px_rgba(34,197,94,0.5)]" : ""
-                          };
-                        }
-
-                        return (
-                          <Magnetic key={i}>
-                            <a
-                              href={app.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex items-center gap-3 p-3 rounded-xl bg-zinc-800/50 border border-zinc-700/50 transition-all hover:scale-105 ${app.color} group relative overflow-hidden`}
-                            >
-                              <app.icon size={18} className="shrink-0" />
-                              <div className="flex flex-col">
-                                <span className="font-medium leading-none">{app.label}</span>
-                                {isWhatsApp && (
-                                  <div className="flex items-center gap-1.5 mt-1">
-                                    <div className={`w-1.5 h-1.5 rounded-full ${status.color} ${status.shadow} ${status.text === 'ONLINE' ? 'animate-pulse' : ''}`} />
-                                    <span className={`text-[9px] font-bold tracking-widest ${status.text === 'ONLINE' ? 'text-green-400' : 'text-zinc-500'}`}>
-                                      {status.text}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                              <ExternalLink size={14} className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                              {/* Ambient Glow for Online Status */}
-                              {isWhatsApp && status.text === 'ONLINE' && (
-                                <div className="absolute inset-0 bg-green-500/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                              )}
-                            </a>
-                          </Magnetic>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </GlowingCard>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="h-full">
-                <GlowingCard
-                  className="h-full"
-                  style={{ animationDelay: '0.4s' }}
-                  glowRGB={glowRGB}
-                >
-                  <Skills />
-                </GlowingCard>
-              </motion.div>
-            </div>
-
-            {/* 5. Games Card - Slideshow */}
-            <motion.div variants={itemVariants}>
-              <GlowingCard
-                className="w-full p-0 overflow-hidden relative" // Remove padding for full-bleed image
-                style={{ animationDelay: '0.45s' }}
-                glowRGB={glowRGB}
+        {/* Direct Dispatch Communication Channels (Minimal Row) */}
+        <motion.div
+          variants={itemVariants}
+          initial="hidden"
+          animate="show"
+          className="mt-4 md:mt-5"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {MESSAGING_APPS.map((app, i) => (
+              <a
+                key={i}
+                href={app.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`glass-card px-4 py-3 rounded-xl flex items-center justify-between border border-white/[0.06] ${app.border} ${app.bg} transition-all duration-200 group`}
               >
-                <GameSlideshow isComradeMode={isComradeMode} />
-              </GlowingCard>
-            </motion.div>
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-zinc-900/80 border border-white/[0.06] flex items-center justify-center text-zinc-300 group-hover:text-white transition-colors">
+                    <app.icon size={15} />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-zinc-200 group-hover:text-white transition-colors block">
+                      {app.label}
+                    </span>
+                    <span className="text-[10px] font-mono text-zinc-400">
+                      {app.sublabel}
+                    </span>
+                  </div>
+                </div>
+
+                <ArrowUpRight size={13} className="text-zinc-400 group-hover:text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            ))}
           </div>
         </motion.div>
 
         {/* Full Width Sections */}
         <motion.div
-          className="mt-6 grid grid-cols-1 gap-6"
+          className="mt-6 space-y-6"
           variants={containerVariants}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: "-100px" }}
+          viewport={{ once: true, margin: "-80px" }}
         >
-          {/* Latest Repos */}
+          {/* Featured Production Projects Showcase */}
           <motion.div variants={itemVariants}>
-            <GlowingCard
-              className="w-full"
-              style={{ animationDelay: '0.5s' }}
-              glowRGB={glowRGB}
-            >
+            <GlowingCard className="w-full" glowRGB={glowRGB}>
+              <FeaturedProjects isComradeMode={isComradeMode} />
+            </GlowingCard>
+          </motion.div>
+
+          {/* Latest Repositories */}
+          <motion.div variants={itemVariants}>
+            <GlowingCard className="w-full" glowRGB={glowRGB}>
               <RepoList repos={repos} isComradeMode={isComradeMode} />
             </GlowingCard>
           </motion.div>
 
-          {/* Tech Repair Services */}
-          <motion.div variants={itemVariants}>
-            <GlowingCard
-              className="w-full"
-              style={{ animationDelay: '0.55s' }}
-              glowRGB={glowRGB}
-            >
+          {/* Hardware & Systems Repair Services */}
+          <motion.div id="services-section" variants={itemVariants}>
+            <GlowingCard className="w-full" glowRGB={glowRGB}>
               <RepairServices isComradeMode={isComradeMode} />
             </GlowingCard>
           </motion.div>
 
-          {/* Contact Form */}
-          <motion.div variants={itemVariants}>
-            <GlowingCard
-              className="w-full"
-              style={{ animationDelay: '0.6s' }}
-              glowRGB={glowRGB}
-            >
+          {/* Contact Dispatch Form */}
+          <motion.div id="contact-section" variants={itemVariants}>
+            <GlowingCard className="w-full" glowRGB={glowRGB}>
               <ContactForm isComradeMode={isComradeMode} />
             </GlowingCard>
           </motion.div>
         </motion.div>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-16 pb-10 px-4">
-        <div className="max-w-6xl mx-auto border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-zinc-600 text-xs font-mono">
-            © 2026 <span className="text-zinc-400">Methmika Manipura</span>. Built with React & love.
+      {/* Minimal Footer */}
+      <footer className="mt-16 pb-12 px-4 border-t border-white/[0.06]">
+        <div className="max-w-6xl mx-auto pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-zinc-400 text-xs font-mono">
+            © {new Date().getFullYear()} <span className="text-zinc-200">Methmika Manipura</span>. Crafted with precision &amp; care.
           </p>
-          <div className="flex items-center gap-1.5 text-zinc-700 text-xs font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            All systems operational
+
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 text-zinc-400 text-xs font-mono">
+              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]" />
+              <span>Engineered in Sri Lanka</span>
+            </div>
+
+            <button
+              onClick={() => setIsComradeMode(prev => !prev)}
+              className="text-[11px] font-mono text-zinc-400 hover:text-zinc-300 transition-colors"
+              title="Konami Code Easter Egg"
+            >
+              {isComradeMode ? '☭ UNION' : 'PROT // 612'}
+            </button>
           </div>
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Mail, MapPin, Send, CheckCircle, AlertCircle, Loader, Phone } from 'lucide-react';
+import { Mail, MapPin, Send, CheckCircle2, AlertCircle, Loader2, Phone } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 
 // ─── EmailJS credentials ───────────────────────────────────────────────────────
@@ -14,9 +14,9 @@ const ContactForm = ({ isComradeMode }) => {
     const [contactType, setContactType] = useState('whatsapp'); // 'email' | 'whatsapp'
     const [formData, setFormData] = useState({ from_name: '', from_email: '', message: '' });
 
-    const accent = isComradeMode ? 'text-yellow-400' : 'text-indigo-400';
-    const focusBorder = isComradeMode ? 'focus:border-red-500/50' : 'focus:border-indigo-500/50';
-    const btnBg = isComradeMode ? 'bg-red-700 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-500';
+    const btnBg = isComradeMode
+        ? 'bg-red-700 hover:bg-red-600 text-white'
+        : 'bg-zinc-100 hover:bg-white text-zinc-900 font-semibold';
 
     const handleChange = (e) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -36,107 +36,114 @@ const ContactForm = ({ isComradeMode }) => {
             );
             setStatus('success');
             setFormData({ from_name: '', from_email: '', message: '' });
-            setTimeout(() => setStatus('idle'), 4000);
+            setTimeout(() => setStatus('idle'), 5000);
         } catch (err) {
             console.error('EmailJS error:', err);
             setStatus('error');
-            setTimeout(() => setStatus('idle'), 4000);
+            setTimeout(() => setStatus('idle'), 5000);
         }
     };
 
     const isEmail = contactType === 'email';
 
     return (
-        <div className="flex flex-col md:flex-row gap-8">
-            {/* Left: info */}
-            <div className="flex-1">
-                <div className="flex items-center gap-3 mb-4">
-                    <Mail className={accent} />
-                    <h3 className="text-xl font-bold">Get in Touch</h3>
-                </div>
-                <p className="text-zinc-400 mb-6">
-                    Have a project in mind or just want to say hi? I'm always open to discussing new opportunities and ideas.
-                </p>
-                <div className="space-y-4">
-                    <div className="flex items-center gap-3 text-zinc-300">
-                        <div className="w-10 h-10 rounded-lg bg-zinc-800/50 flex items-center justify-center border border-white/5">
-                            <Mail size={18} className={accent} />
-                        </div>
-                        <div>
-                            <div className="text-xs text-zinc-500">Email</div>
-                            <div className="font-mono text-sm">methmikamanipura@gmail.com</div>
-                        </div>
+        <div className="flex flex-col md:flex-row gap-6">
+            {/* Left: Info */}
+            <div className="flex-1 flex flex-col justify-between">
+                <div>
+                    <div className="flex items-center gap-2 mb-2">
+                        <Mail className="text-zinc-400" size={18} />
+                        <h3 className="text-base font-bold text-zinc-100">
+                            {isComradeMode ? 'Dispatch' : 'Contact'}
+                        </h3>
                     </div>
-                    <div className="flex items-center gap-3 text-zinc-300">
-                        <div className="w-10 h-10 rounded-lg bg-zinc-800/50 flex items-center justify-center border border-white/5">
-                            <MapPin size={18} className={accent} />
-                        </div>
-                        <div>
-                            <div className="text-xs text-zinc-500">Location</div>
-                            <div className="font-mono text-sm">Dehiwala, Sri Lanka</div>
+                    <p className="text-zinc-400 text-xs leading-relaxed mb-5">
+                        Available for freelance engineering, consulting, and system diagnostics.
+                    </p>
+
+                    <div className="space-y-2">
+                        <a
+                            href="mailto:methmikamanipura@gmail.com"
+                            className="flex items-center gap-2.5 text-zinc-300 p-2.5 rounded-xl bg-zinc-900/40 border border-white/[0.06] hover:border-white/[0.15] transition-colors"
+                        >
+                            <Mail size={14} className="text-zinc-400" />
+                            <span className="font-mono text-xs text-zinc-200 truncate">methmikamanipura@gmail.com</span>
+                        </a>
+
+                        <div className="flex items-center gap-2.5 text-zinc-300 p-2.5 rounded-xl bg-zinc-900/40 border border-white/[0.06]">
+                            <MapPin size={14} className="text-zinc-400" />
+                            <span className="font-mono text-xs text-zinc-200 truncate">Dehiwala, Sri Lanka</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Right: form */}
-            <div className="flex-1 bg-zinc-900/50 rounded-2xl p-6 border border-white/5">
+            {/* Right: Form */}
+            <div className="flex-1 bg-zinc-900/40 rounded-2xl p-6 border border-white/[0.06]">
                 {status === 'success' ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-4 py-8 text-center">
-                        <CheckCircle size={48} className="text-emerald-400 animate-bounce" />
-                        <p className="text-emerald-400 font-bold text-lg">Message sent!</p>
-                        <p className="text-zinc-400 text-sm">Thanks for reaching out. I'll get back to you soon.</p>
+                    <div className="flex flex-col items-center justify-center h-full gap-3 py-8 text-center">
+                        <CheckCircle2 size={40} className="text-emerald-400" />
+                        <p className="text-zinc-100 font-bold text-base">Message Sent</p>
+                        <p className="text-zinc-400 text-xs max-w-xs">Thanks for reaching out. I'll get back to you shortly.</p>
                     </div>
                 ) : status === 'error' ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-4 py-8 text-center">
-                        <AlertCircle size={48} className="text-red-400" />
-                        <p className="text-red-400 font-bold text-lg">Something went wrong</p>
-                        <p className="text-zinc-400 text-sm">Please try again or email me directly.</p>
+                    <div className="flex flex-col items-center justify-center h-full gap-3 py-8 text-center">
+                        <AlertCircle size={40} className="text-red-400" />
+                        <p className="text-zinc-100 font-bold text-base">Message Failed to Send</p>
+                        <p className="text-zinc-400 text-xs">Please reach out directly to methmikamanipura@gmail.com</p>
+                        <button
+                            type="button"
+                            onClick={() => setStatus('idle')}
+                            className="mt-2 text-xs text-zinc-400 underline hover:text-white"
+                        >
+                            Try again
+                        </button>
                     </div>
                 ) : (
                     <form ref={formRef} className="space-y-4" onSubmit={handleSubmit}>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Name */}
-                            <div className="space-y-2">
-                                <label className="text-xs text-zinc-400 font-medium ml-1">Name</label>
+                            <div className="space-y-1.5">
+                                <label className="text-xs text-zinc-400 font-medium">Name</label>
                                 <input
                                     type="text"
                                     name="from_name"
                                     required
                                     value={formData.from_name}
                                     onChange={handleChange}
-                                    className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
-                                    placeholder="John Doe"
+                                    className="w-full bg-zinc-950/60 border border-white/[0.08] focus:border-white/[0.25] rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors"
+                                    placeholder="Your Name"
                                 />
                             </div>
 
                             {/* Email / WhatsApp toggle field */}
-                            <div className="space-y-2">
-                                {/* Toggle pills */}
-                                <div className="flex items-center gap-1 ml-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => setContactType('email')}
-                                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
-                                            isEmail
-                                                ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
-                                                : 'text-zinc-600 hover:text-zinc-400'
-                                        }`}
-                                    >
-                                        <Mail size={9} /> Email
-                                    </button>
-                                    <span className="text-zinc-700 text-[10px]">/</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setContactType('whatsapp')}
-                                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
-                                            !isEmail
-                                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                                : 'text-zinc-600 hover:text-zinc-400'
-                                        }`}
-                                    >
-                                        <Phone size={9} /> WhatsApp
-                                    </button>
+                            <div className="space-y-1.5">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs text-zinc-400 font-medium">Return Contact</label>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => setContactType('whatsapp')}
+                                            className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
+                                                !isEmail
+                                                    ? 'bg-zinc-800 text-emerald-400 border border-white/[0.1]'
+                                                    : 'text-zinc-500 hover:text-zinc-400'
+                                            }`}
+                                        >
+                                            WhatsApp
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setContactType('email')}
+                                            className={`text-[10px] font-mono px-2 py-0.5 rounded transition-all ${
+                                                isEmail
+                                                    ? 'bg-zinc-800 text-indigo-300 border border-white/[0.1]'
+                                                    : 'text-zinc-500 hover:text-zinc-400'
+                                            }`}
+                                        >
+                                            Email
+                                        </button>
+                                    </div>
                                 </div>
 
                                 {isEmail ? (
@@ -147,7 +154,7 @@ const ContactForm = ({ isComradeMode }) => {
                                         required
                                         value={formData.from_email}
                                         onChange={handleChange}
-                                        className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
+                                        className="w-full bg-zinc-950/60 border border-white/[0.08] focus:border-white/[0.25] rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors"
                                         placeholder="john@example.com"
                                     />
                                 ) : (
@@ -158,42 +165,41 @@ const ContactForm = ({ isComradeMode }) => {
                                         required
                                         value={formData.from_email}
                                         onChange={handleChange}
-                                        className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500/50 focus:bg-zinc-800 transition-all"
+                                        className="w-full bg-zinc-950/60 border border-white/[0.08] focus:border-white/[0.25] rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors"
                                         placeholder="+94 76 123 4567"
                                     />
                                 )}
                             </div>
                         </div>
 
-                        {/* Hidden field to tell EmailJS which contact method was used */}
                         <input type="hidden" name="contact_type" value={contactType === 'email' ? 'Email' : 'WhatsApp'} />
 
-                        <div className="space-y-2">
-                            <label className="text-xs text-zinc-400 font-medium ml-1">Message</label>
+                        <div className="space-y-1.5">
+                            <label className="text-xs text-zinc-400 font-medium">Message</label>
                             <textarea
                                 name="message"
                                 required
                                 value={formData.message}
                                 onChange={handleChange}
-                                className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all resize-none h-32`}
-                                placeholder="Tell me about your project..."
+                                className="w-full bg-zinc-950/60 border border-white/[0.08] focus:border-white/[0.25] rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors resize-none h-28"
+                                placeholder="Describe your project, question, or repair requirements..."
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={status === 'sending'}
-                            className={`w-full ${btnBg} text-white font-medium py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed`}
+                            className={`w-full ${btnBg} py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 text-xs font-mono tracking-wider uppercase disabled:opacity-50`}
                         >
                             {status === 'sending' ? (
                                 <>
-                                    <Loader size={16} className="animate-spin" />
-                                    Sending...
+                                    <Loader2 size={14} className="animate-spin" />
+                                    Transmitting...
                                 </>
                             ) : (
                                 <>
+                                    <Send size={14} />
                                     Send Message
-                                    <Send size={16} className="group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}
                         </button>
