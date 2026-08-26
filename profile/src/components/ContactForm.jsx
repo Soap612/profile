@@ -14,9 +14,9 @@ const ContactForm = ({ isComradeMode }) => {
     const [contactType, setContactType] = useState('whatsapp'); // 'email' | 'whatsapp'
     const [formData, setFormData] = useState({ from_name: '', from_email: '', message: '' });
 
-    const accent = isComradeMode ? 'text-yellow-400' : 'text-indigo-400';
-    const focusBorder = isComradeMode ? 'focus:border-red-500/50' : 'focus:border-indigo-500/50';
-    const btnBg = isComradeMode ? 'bg-red-700 hover:bg-red-600' : 'bg-indigo-600 hover:bg-indigo-500';
+    const accent = isComradeMode ? 'text-yellow-400' : 'text-zinc-400';
+    const focusBorder = isComradeMode ? 'focus:border-red-500/50' : 'focus:border-zinc-400/50';
+    const btnBg = isComradeMode ? 'bg-red-700 hover:bg-red-600 text-white' : 'bg-zinc-100 hover:bg-white text-zinc-900 font-semibold';
 
     const handleChange = (e) => {
         setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -28,19 +28,31 @@ const ContactForm = ({ isComradeMode }) => {
 
         setStatus('sending');
         try {
-            await emailjs.sendForm(
+            const templateParams = {
+                from_name: formData.from_name,
+                from_email: formData.from_email,
+                name: formData.from_name,
+                email: formData.from_email,
+                user_name: formData.from_name,
+                user_email: formData.from_email,
+                contact_type: contactType === 'email' ? 'Email' : 'WhatsApp',
+                message: formData.message,
+                reply_to: formData.from_email,
+            };
+
+            await emailjs.send(
                 EMAILJS_SERVICE_ID,
                 EMAILJS_TEMPLATE_ID,
-                formRef.current,
-                EMAILJS_PUBLIC_KEY
+                templateParams,
+                { publicKey: EMAILJS_PUBLIC_KEY }
             );
             setStatus('success');
             setFormData({ from_name: '', from_email: '', message: '' });
-            setTimeout(() => setStatus('idle'), 4000);
+            setTimeout(() => setStatus('idle'), 5000);
         } catch (err) {
             console.error('EmailJS error:', err);
             setStatus('error');
-            setTimeout(() => setStatus('idle'), 4000);
+            setTimeout(() => setStatus('idle'), 5000);
         }
     };
 
@@ -51,10 +63,10 @@ const ContactForm = ({ isComradeMode }) => {
             {/* Left: info */}
             <div className="flex-1">
                 <div className="flex items-center gap-3 mb-4">
-                    <Mail className={accent} />
-                    <h3 className="text-xl font-bold">Get in Touch</h3>
+                    <Mail className={accent} size={20} />
+                    <h2 className="text-xl font-bold text-zinc-100">Get in Touch</h2>
                 </div>
-                <p className="text-zinc-400 mb-6">
+                <p className="text-zinc-400 text-sm leading-relaxed mb-6">
                     Have a project in mind or just want to say hi? I'm always open to discussing new opportunities and ideas.
                 </p>
                 <div className="space-y-4">
@@ -119,8 +131,8 @@ const ContactForm = ({ isComradeMode }) => {
                                         onClick={() => setContactType('email')}
                                         className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
                                             isEmail
-                                                ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/40'
-                                                : 'text-zinc-600 hover:text-zinc-400'
+                                                ? 'bg-zinc-700/60 text-zinc-200 border border-white/10'
+                                                : 'text-zinc-500 hover:text-zinc-300'
                                         }`}
                                     >
                                         <Mail size={9} /> Email
@@ -132,7 +144,7 @@ const ContactForm = ({ isComradeMode }) => {
                                         className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
                                             !isEmail
                                                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                                : 'text-zinc-600 hover:text-zinc-400'
+                                                : 'text-zinc-500 hover:text-zinc-300'
                                         }`}
                                     >
                                         <Phone size={9} /> WhatsApp

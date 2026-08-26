@@ -6,12 +6,12 @@ import RepoCard from './RepoCard';
 const RepoList = ({ repos, isComradeMode }) => {
     return (
         <>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-3">
-                    <Github className={isComradeMode ? "text-yellow-400" : "text-indigo-400"} />
-                    <h3 className="text-xl font-bold">Latest Repos</h3>
+                    <Github className={isComradeMode ? "text-yellow-400" : "text-zinc-400"} size={20} />
+                    <h2 className="text-xl font-bold text-zinc-100">Latest Repositories</h2>
                 </div>
-                <a href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 transition-colors">
+                <a href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`} target="_blank" rel="noopener noreferrer" className="text-xs text-zinc-500 hover:text-zinc-300 flex items-center gap-1 transition-colors">
                     View All <ArrowRight size={12} />
                 </a>
             </div>

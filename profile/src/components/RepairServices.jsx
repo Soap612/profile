@@ -71,20 +71,20 @@ const services = [
 
 const RepairServices = ({ isComradeMode }) => {
     const [hovered, setHovered] = useState(null);
-    const accent = isComradeMode ? 'text-yellow-400' : 'text-indigo-400';
+    const accent = isComradeMode ? 'text-yellow-400' : 'text-zinc-400';
 
     return (
         <div>
             {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3 mb-8">
                 <div className="relative">
-                    <Wrench className={accent} size={22} />
+                    <Wrench className={accent} size={20} />
                 </div>
                 <div>
-                    <h3 className="text-xl font-bold leading-none">Services & Skills</h3>
-                    <p className="text-xs text-zinc-500 font-mono mt-0.5">Hardware · Software · Diagnostics</p>
+                    <h2 className="text-xl font-bold text-zinc-100 leading-none">Services & Skills</h2>
+                    <p className="text-xs text-zinc-500 font-mono mt-1">Hardware · Software · Diagnostics</p>
                 </div>
-                <div className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-bold tracking-wider">
+                <div className="ml-auto flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     AVAILABLE
                 </div>
