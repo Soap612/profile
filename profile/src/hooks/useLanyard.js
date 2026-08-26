@@ -4,6 +4,8 @@ export function useLanyard(userId) {
     const [data, setData] = useState(null);
 
     useEffect(() => {
+        if (!userId) return;
+        let heartbeatTimer = null;
         const ws = new WebSocket('wss://api.lanyard.rest/socket');
 
         ws.onopen = () => {
@@ -25,12 +27,12 @@ export function useLanyard(userId) {
                 }));
 
                 // Start heartbeat loop
-                const interval = setInterval(() => {
-                    ws.send(JSON.stringify({ op: 3 }));
+                if (heartbeatTimer) clearInterval(heartbeatTimer);
+                heartbeatTimer = setInterval(() => {
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ op: 3 }));
+                    }
                 }, heartbeatInterval);
-
-                // Cleanup interval on close
-                ws.onclose = () => clearInterval(interval);
             } else if (op === 0) {
                 // Dispatch event
                 if (message.t === 'INIT_STATE' || message.t === 'PRESENCE_UPDATE') {
@@ -40,7 +42,14 @@ export function useLanyard(userId) {
             }
         };
 
-        return () => ws.close();
+        ws.onclose = () => {
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+        };
+
+        return () => {
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            ws.close();
+        };
     }, [userId]);
 
     return data;

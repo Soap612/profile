@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wrench, Cpu, Wifi, HardDrive, Monitor, Battery, ChevronRight, CheckCircle, Package, Bug, Film, Palette } from 'lucide-react';
+import { Wrench, Cpu, Wifi, HardDrive, Monitor, Battery, ChevronRight, CheckCircle, Package, Bug } from 'lucide-react';
 
 const services = [
     {
@@ -67,22 +67,6 @@ const services = [
         bg: "bg-red-500/10",
         border: "border-red-500/20",
     },
-    {
-        icon: Film,
-        title: "Video Editing",
-        desc: "Professional video editing, cuts, transitions, colour grading & export optimisation for any platform.",
-        color: "text-pink-400",
-        bg: "bg-pink-500/10",
-        border: "border-pink-500/20",
-    },
-    {
-        icon: Palette,
-        title: "Photo Editing & Colour Grading",
-        desc: "Light Photoshop retouching, colour grading, LUT creation & photo post-processing.",
-        color: "text-fuchsia-400",
-        bg: "bg-fuchsia-500/10",
-        border: "border-fuchsia-500/20",
-    },
 ];
 
 const RepairServices = ({ isComradeMode }) => {
@@ -98,7 +82,7 @@ const RepairServices = ({ isComradeMode }) => {
                 </div>
                 <div>
                     <h3 className="text-xl font-bold leading-none">Services & Skills</h3>
-                    <p className="text-xs text-zinc-500 font-mono mt-0.5">Hardware · Software · Creative</p>
+                    <p className="text-xs text-zinc-500 font-mono mt-0.5">Hardware · Software · Diagnostics</p>
                 </div>
                 <div className="ml-auto flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-bold tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />

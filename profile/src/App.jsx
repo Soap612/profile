@@ -83,12 +83,8 @@ export default function App() {
 
   const containerRef = useRef(null);
   const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.8]);
   const scrollBarScaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
-
-  // Theme colors based on mode
   // Theme colors based on mode
   const accentColor = isComradeMode ? "text-yellow-500" : "text-indigo-400";
   const glowColor = isComradeMode ? "bg-red-600/20" : "bg-indigo-500/20";
@@ -276,32 +272,13 @@ export default function App() {
                   <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${glowColor} border ${borderColor} ${isComradeMode ? "text-yellow-400" : "text-indigo-300"} text-sm font-medium mb-4`}>
                     <span>{isComradeMode ? "Party Member #612" : "Soap612"}</span>
                   </div>
-                  <div className="space-y-3">
-                    <p className="text-zinc-400 text-sm leading-relaxed max-w-md">
-                      {isComradeMode ? (
+                  {isComradeMode && (
+                    <div className="space-y-3">
+                      <p className="text-zinc-400 text-sm leading-relaxed max-w-md">
                         <span className="text-yellow-400 font-bold tracking-widest">SERVING THE UNION.</span>
-                      ) : (
-                        <>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border ${isComradeMode ? "bg-yellow-500/10 border-yellow-500/30 text-yellow-300" : "bg-indigo-500/10 border-indigo-500/30 text-indigo-300"}`}>
-                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse inline-block" />
-                            CS Undergrad
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-purple-500/10 border-purple-500/30 text-purple-300`}>
-                            🏛️ IIT Colombo
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-cyan-500/10 border-cyan-500/30 text-cyan-300`}>
-                            ⚡ Tech Nerd
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300`}>
-                            🔧 Tinkerer
-                          </span>
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold mr-2 mb-2 border bg-sky-500/10 border-sky-500/30 text-sky-300`}>
-                            📡 Networking Enthusiast
-                          </span>
-                        </>
-                      )}
-                    </p>
-                  </div>
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -435,7 +412,7 @@ export default function App() {
                 style={{ animationDelay: '0.45s' }}
                 glowRGB={glowRGB}
               >
-                <GameSlideshow isComradeMode={isComradeMode} />
+                <GameSlideshow key={isComradeMode ? 'comrade' : 'normal'} isComradeMode={isComradeMode} />
               </GlowingCard>
             </motion.div>
           </div>

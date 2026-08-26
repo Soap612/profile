@@ -22,7 +22,7 @@ const GameSlideshow = ({ isComradeMode }) => {
         return () => clearInterval(interval);
     }, [data]);
 
-    const currentItem = data[currentIndex];
+    const currentItem = data[currentIndex % data.length];
 
     return (
         <div className={`relative w-full h-full ${isComradeMode ? 'aspect-[3/4]' : 'min-h-[200px]'} overflow-hidden rounded-2xl group`}>

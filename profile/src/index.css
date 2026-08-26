@@ -6,7 +6,7 @@
 
 @layer base {
   body {
-    @apply bg-black text-white antialiased overflow-x-hidden cursor-none;
+    @apply bg-black text-white antialiased overflow-x-hidden;
   }
 
   /* Custom Scrollbar */
@@ -26,6 +26,14 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.3);
   }
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
 }
 
 .glass-card {
