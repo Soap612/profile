@@ -7,6 +7,7 @@ const SkillsSphere = () => {
     const momentumRef = useRef({ x: 0.1, y: 0.1 }); // Initial slow rotation
     const requestRef = useRef();
     const isDragging = useRef(false);
+    const lastTouchRef = useRef({ x: 0, y: 0 });
 
     // Initial item positions (static)
     const items = useMemo(() => {
@@ -41,7 +42,6 @@ const SkillsSphere = () => {
             }
 
             // Update DOM directly for each item to avoid React Re-renders
-            // This is the key optimization: changing style transform directly
             const rx = rotationRef.current.x;
             const ry = rotationRef.current.y;
 
@@ -66,7 +66,7 @@ const SkillsSphere = () => {
                 const opacity = Math.max(0.1, (z2 + 1.5) / 2.5);
                 const blur = Math.max(0, (1 - scale) * 10);
 
-                const radius = 100;
+                const radius = 95;
                 const translateX = x2 * radius;
                 const translateY = y1 * radius;
 
@@ -82,7 +82,7 @@ const SkillsSphere = () => {
 
         requestRef.current = requestAnimationFrame(animate);
         return () => cancelAnimationFrame(requestRef.current);
-    }, [items]); // Re-run if items change (should be stable)
+    }, [items]);
 
     const handleMouseMove = (e) => {
         if (!containerRef.current) return;
@@ -93,19 +93,43 @@ const SkillsSphere = () => {
         momentumRef.current = { x: y * 2, y: -x * 2 };
     };
 
+    // Mobile touch interaction
+    const handleTouchStart = (e) => {
+        if (e.touches.length === 1) {
+            isDragging.current = true;
+            lastTouchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+    };
+
+    const handleTouchMove = (e) => {
+        if (!isDragging.current || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const deltaX = touch.clientX - lastTouchRef.current.x;
+        const deltaY = touch.clientY - lastTouchRef.current.y;
+
+        momentumRef.current = { x: deltaY * 0.08, y: -deltaX * 0.08 };
+        lastTouchRef.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleTouchEnd = () => {
+        isDragging.current = false;
+    };
+
     return (
         <div
             ref={containerRef}
-            className="w-full h-[300px] relative flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing"
+            className="w-full h-[280px] sm:h-[300px] relative flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y"
             onMouseMove={handleMouseMove}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
         >
             <div className="relative w-full h-full preserve-3d">
                 {items.map((item, i) => (
                     <div
                         key={i}
                         ref={item.ref}
-                        className="absolute top-1/2 left-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/80 border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-colors hover:border-indigo-500 hover:bg-zinc-800 will-change-transform"
-                    // Styles are handled by JS loop now
+                        className="absolute top-1/2 left-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/85 border border-zinc-700/40 shadow-xl backdrop-blur-sm transition-colors hover:border-zinc-500 hover:bg-zinc-800 will-change-transform select-none"
                     >
                         <item.icon size={14} className={item.color} />
                         <span className="text-xs font-bold text-zinc-100 whitespace-nowrap">{item.name}</span>

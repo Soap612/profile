@@ -116,7 +116,7 @@ export default function App() {
       <div className="relative z-10 max-w-4xl mx-auto px-5 md:px-8">
 
         {/* ═══ HERO SECTION ═══ */}
-        <section id="home" className="pt-32 pb-16 md:pt-40 md:pb-24">
+        <section id="home" className="pt-24 pb-12 sm:pt-32 sm:pb-16 md:pt-40 md:pb-24">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -140,10 +140,10 @@ export default function App() {
             </h1>
 
             {/* Subtitle */}
-            <p className="text-zinc-400 text-base md:text-lg max-w-xl mb-8 leading-relaxed">
+            <p className="text-zinc-400 text-base md:text-lg max-w-xl mb-7 leading-relaxed">
               {isComradeMode
                 ? "Serving the Union. Party Member #612."
-                : "Full-stack developer & software engineer building modern web applications, mobile apps, and digital solutions."
+                : "Developer & CS student at IIT Sri Lanka (University of Westminster, UK). Building web and mobile apps."
               }
             </p>
 

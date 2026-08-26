@@ -107,7 +107,7 @@ const ContactForm = ({ isComradeMode }) => {
                     </div>
                 ) : (
                     <form ref={formRef} className="space-y-4" onSubmit={handleSubmit}>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Name */}
                             <div className="space-y-2">
                                 <label className="text-xs text-zinc-400 font-medium ml-1">Name</label>
@@ -117,7 +117,7 @@ const ContactForm = ({ isComradeMode }) => {
                                     required
                                     value={formData.from_name}
                                     onChange={handleChange}
-                                    className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
+                                    className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-3 md:py-2.5 text-base md:text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
                                     placeholder="John Doe"
                                 />
                             </div>
@@ -125,29 +125,29 @@ const ContactForm = ({ isComradeMode }) => {
                             {/* Email / WhatsApp toggle field */}
                             <div className="space-y-2">
                                 {/* Toggle pills */}
-                                <div className="flex items-center gap-1 ml-1">
+                                <div className="flex items-center gap-1.5 ml-1">
                                     <button
                                         type="button"
                                         onClick={() => setContactType('email')}
-                                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
+                                        className={`flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition-all ${
                                             isEmail
                                                 ? 'bg-zinc-700/60 text-zinc-200 border border-white/10'
                                                 : 'text-zinc-500 hover:text-zinc-300'
                                         }`}
                                     >
-                                        <Mail size={9} /> Email
+                                        <Mail size={10} /> Email
                                     </button>
-                                    <span className="text-zinc-700 text-[10px]">/</span>
+                                    <span className="text-zinc-700 text-xs">/</span>
                                     <button
                                         type="button"
                                         onClick={() => setContactType('whatsapp')}
-                                        className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
+                                        className={`flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full transition-all ${
                                             !isEmail
                                                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                                                 : 'text-zinc-500 hover:text-zinc-300'
                                         }`}
                                     >
-                                        <Phone size={9} /> WhatsApp
+                                        <Phone size={10} /> WhatsApp
                                     </button>
                                 </div>
 
@@ -159,7 +159,7 @@ const ContactForm = ({ isComradeMode }) => {
                                         required
                                         value={formData.from_email}
                                         onChange={handleChange}
-                                        className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
+                                        className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-3 md:py-2.5 text-base md:text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all`}
                                         placeholder="john@example.com"
                                     />
                                 ) : (
@@ -170,7 +170,7 @@ const ContactForm = ({ isComradeMode }) => {
                                         required
                                         value={formData.from_email}
                                         onChange={handleChange}
-                                        className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500/50 focus:bg-zinc-800 transition-all"
+                                        className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-3 md:py-2.5 text-base md:text-sm text-white focus:outline-none focus:border-emerald-500/50 focus:bg-zinc-800 transition-all"
                                         placeholder="+94 76 123 4567"
                                     />
                                 )}
@@ -187,7 +187,7 @@ const ContactForm = ({ isComradeMode }) => {
                                 required
                                 value={formData.message}
                                 onChange={handleChange}
-                                className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all resize-none h-32`}
+                                className={`w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-3 md:py-2.5 text-base md:text-sm text-white focus:outline-none ${focusBorder} focus:bg-zinc-800 transition-all resize-none h-32`}
                                 placeholder="Tell me about your project..."
                             />
                         </div>
