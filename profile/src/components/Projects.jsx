@@ -40,7 +40,7 @@ const PROJECTS = [
         category: "Transport Service",
         description: "The #1 cab and passenger transport platform in Ratnapura. Instant booking system tailored for high-conversion user experience.",
         tech: ["Next.js", "Booking System", "Tailwind CSS"],
-        url: "https://cabs.soapgg.site",
+        url: "https://cabs-ochre.vercel.app/",
         image: "https://www.mintoweb.com/_next/image?url=%2Fprojects%2Fminipura-cabs.png&w=1920&q=75",
         isMobile: false,
     },
@@ -50,7 +50,7 @@ const PROJECTS = [
         category: "Open Library",
         description: "Open-source community library platform. Search, explore, read, and upload community-curated Sinhala & English books in seconds.",
         tech: ["Next.js", "Supabase", "Tailwind CSS"],
-        url: "https://pothpath.site",
+        url: "https://elibrary-pothpath.vercel.app/",
         image: "https://www.mintoweb.com/_next/image?url=%2Fprojects%2Fpothpath.png&w=1920&q=75",
         isMobile: false,
     },
@@ -65,13 +65,12 @@ const ProjectCard = ({ project, index }) => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-50px" }}
         transition={{ delay: index * 0.08, type: "spring", stiffness: 60 }}
-        className={`group block rounded-2xl overflow-hidden bg-zinc-900/40 border border-white/5 hover:border-white/15 transition-all duration-500 shadow-xl ${
-            project.featured ? 'md:col-span-2' : ''
-        }`}
+        className={`group block rounded-2xl overflow-hidden bg-zinc-900/40 border border-white/5 hover:border-white/15 transition-all duration-500 shadow-xl ${project.featured ? 'md:col-span-2' : ''
+            }`}
     >
         {/* Mockup Showcase Container with Studio Spotlight */}
         <div className={`relative ${project.featured ? 'h-72 sm:h-80 md:h-96' : 'h-60 md:h-64'} w-full overflow-hidden bg-gradient-to-b from-zinc-800/25 via-zinc-900/60 to-zinc-950 flex items-center justify-center p-4 sm:p-6 select-none`}>
-            
+
             {/* Top Studio Spotlight */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-white/[0.07] blur-3xl rounded-full pointer-events-none group-hover:bg-white/[0.12] transition-all duration-700" />
 
