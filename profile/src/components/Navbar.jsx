@@ -109,8 +109,8 @@ const Navbar = () => {
                 {/* Mobile Floating Pill Nav */}
                 <div className={`flex md:hidden pointer-events-auto items-center justify-between w-full max-w-sm px-3.5 py-1.5 rounded-full transition-all duration-300 ${
                     scrolled
-                        ? 'bg-zinc-950/90 backdrop-blur-xl border border-white/10 shadow-lg shadow-black/40'
-                        : 'bg-zinc-950/60 backdrop-blur-md border border-white/5'
+                        ? 'bg-zinc-950/95 border border-white/10 shadow-lg shadow-black/40'
+                        : 'bg-zinc-950/85 border border-white/5'
                 }`}>
                     <div className="flex items-center gap-2.5">
                         <div className="w-6 h-6 rounded-full overflow-hidden border border-white/10">
@@ -136,7 +136,7 @@ const Navbar = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-40 bg-black/90 backdrop-blur-xl md:hidden flex flex-col items-center justify-center gap-6"
+                        className="fixed inset-0 z-40 bg-zinc-950/95 md:hidden flex flex-col items-center justify-center gap-6"
                         onClick={() => setMobileOpen(false)}
                     >
                         {NAV_LINKS.map((link, i) => {

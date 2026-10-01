@@ -64,7 +64,6 @@ const SkillsSphere = () => {
 
                 const scale = (z2 + 2) / 3;
                 const opacity = Math.max(0.1, (z2 + 1.5) / 2.5);
-                const blur = Math.max(0, (1 - scale) * 10);
 
                 const radius = 95;
                 const translateX = x2 * radius;
@@ -73,7 +72,6 @@ const SkillsSphere = () => {
                 // Direct DOM update
                 item.ref.current.style.transform = `translate(-50%, -50%) translate3d(${translateX}px, ${translateY}px, ${z2 * 100}px) scale(${scale})`;
                 item.ref.current.style.opacity = opacity;
-                item.ref.current.style.filter = `blur(${blur}px)`;
                 item.ref.current.style.zIndex = Math.floor(z2 * 1000);
             });
 
@@ -129,7 +127,7 @@ const SkillsSphere = () => {
                     <div
                         key={i}
                         ref={item.ref}
-                        className="absolute top-1/2 left-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/85 border border-zinc-700/40 shadow-xl backdrop-blur-sm transition-colors hover:border-zinc-500 hover:bg-zinc-800 will-change-transform select-none"
+                        className="absolute top-1/2 left-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700/40 shadow-xl transition-colors hover:border-zinc-500 hover:bg-zinc-800 will-change-transform select-none"
                     >
                         <item.icon size={14} className={item.color} />
                         <span className="text-xs font-bold text-zinc-100 whitespace-nowrap">{item.name}</span>

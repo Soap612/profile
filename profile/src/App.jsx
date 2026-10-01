@@ -83,11 +83,11 @@ export default function App() {
   const accentColor = isComradeMode ? "text-yellow-500" : "text-zinc-400";
 
   const sectionVariants = {
-    hidden: { opacity: 0, y: 24 },
+    hidden: { opacity: 0, y: 16 },
     show: {
       opacity: 1,
       y: 0,
-      transition: { type: "spring", stiffness: 50, damping: 20 },
+      transition: { type: "tween", ease: "easeOut", duration: 0.35 },
     },
   };
 
@@ -95,9 +95,9 @@ export default function App() {
     <div
       className={`min-h-screen ${isComradeMode ? 'bg-red-950' : 'bg-[#09090b]'} text-zinc-100 transition-colors duration-1000`}
     >
-      {/* Scroll Progress Bar */}
+      {/* Scroll Progress Bar (hidden on mobile to prevent scroll thread contention) */}
       <motion.div
-        className={`fixed top-0 left-0 right-0 h-[2px] origin-left z-[200] ${
+        className={`hidden md:block fixed top-0 left-0 right-0 h-[2px] origin-left z-[200] ${
           isComradeMode
             ? 'bg-gradient-to-r from-red-600 to-yellow-400'
             : 'bg-gradient-to-r from-zinc-600 via-zinc-400 to-zinc-600'
@@ -110,7 +110,7 @@ export default function App() {
 
       {/* Subtle background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-zinc-800/20 rounded-full blur-[120px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-zinc-800/20 rounded-full blur-[40px] md:blur-[120px]" />
       </div>
 
       <div className="relative z-10 max-w-4xl mx-auto px-5 md:px-8">
@@ -120,7 +120,7 @@ export default function App() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
           >
             {/* Profile avatar */}
             <div className="mb-6">
@@ -128,6 +128,10 @@ export default function App() {
                 <img
                   src={profileImg}
                   alt="Methmika Manipura"
+                  loading="lazy"
+                  decoding="async"
+                  width="64"
+                  height="64"
                   className={`w-full h-full object-cover ${isComradeMode ? "sepia grayscale contrast-125" : ""}`}
                 />
               </div>

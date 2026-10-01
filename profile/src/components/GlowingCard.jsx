@@ -4,9 +4,9 @@ import { motion } from 'framer-motion';
 const GlowingCard = ({ children, className = "", delay = 0, ...props }) => {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay, ease: "easeOut" }}
+            transition={{ duration: 0.35, delay, ease: "easeOut" }}
             className={`glass-card rounded-2xl p-6 relative group ${className}`}
             {...props}
         >
